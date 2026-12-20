@@ -1,0 +1,16 @@
+{
+  "name": "xeyes-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-assets.mjs",
+    "format": "npx -y prettier -w .",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

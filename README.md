@@ -1,1 +1,54 @@
 # xeyes-assets
+
+Pinned Alpine APK assets for the ShadowClaw xeyes kiosk. The first published
+set is Alpine `v3.25`, `aarch64`, from `main` and `community`.
+
+## Generate the Pages site
+
+Requires Node.js 24 or newer. From this repository, run:
+
+```sh
+npm test
+npm run build
+```
+
+The build is plain JavaScript: it downloads and parses Alpine's
+`APKINDEX.tar.gz` files, resolves the xeyes dependency closure, verifies the
+pinned repository index hashes and APK metadata, downloads the pinned APKs,
+checks their SHA-256 hashes, and writes the site to `dist/`. It does not use a
+container, `apk`, `abuild`, or third-party JavaScript dependencies.
+
+`assets.config.json` is the lock file. It records the target release and
+architecture, the preinstalled base package (`musl`), root package pin,
+repository index SHA-256 pins, and each required APK's exact version,
+repository, APKINDEX identity, and archive SHA-256. Refresh the lock and the
+xeyes recipe together when intentionally updating the package set. The build
+fails if the resolved closure differs from the pins or an upstream index has
+changed.
+
+The resolver reads package names, dependencies, and provided capabilities
+from the Alpine indexes, including dependencies crossing from `community`
+into `main`. It checks dependency version constraints for the supported xeyes
+graph and rejects ambiguous providers and conflict dependencies rather than
+guessing. It is intentionally not a general replacement for apk's full solver.
+
+The original signed indexes and APK bytes are copied without modification to:
+
+```text
+dist/alpine/v3.25/main/aarch64/
+dist/alpine/v3.25/community/aarch64/
+```
+
+GitHub Actions publishes the contents of `dist/` at:
+
+```text
+https://xt-ml.github.io/xeyes-assets/
+```
+
+This is a partial cache, not a complete Alpine mirror. ShadowClaw tries it
+first for the configured Alpine/aarch64 xeyes provisioning flow and falls
+back to the existing Alpine mirrors for cache misses or service failures.
+
+Keep Alpine's package metadata and licensing notices intact. The original
+`APKINDEX` files retain upstream license fields; package sources are available
+from the corresponding Alpine aports repositories.
