@@ -1,7 +1,12 @@
 # xeyes-assets
 
-Pinned Alpine APK assets for the ShadowClaw xeyes kiosk. The first published
-set is Alpine `v3.25`, `aarch64`, from `main` and `community`.
+[![ShadowClaw](https://img.shields.io/badge/Github-xt--ml%2Fshadow--claw-red.svg)](https://github.com/xt-ml/shadow-claw)
+[![xeyes-assets](https://img.shields.io/badge/Github-xt--ml%2Fxeyes--assets-green.svg)](https://github.com/xt-ml/xeyes-assets)
+[![Ask DeepWiki](https://img.shields.io/badge/DeepWiki-xt--ml%2Fxeyes--assets-blue.svg)](https://deepwiki.com/xt-ml/xeyes-assets)
+
+Pinned Alpine APK assets for the ShadowClaw [xeyes](https://xt-ml.github.io/xeyes/) kiosk. The first published set is Alpine `v3.25`, `aarch64`, from `main` and `community`.
+
+[![xeyes](https://xt-ml.github.io/xeyes/pages/resources/assets/screenshots/xeyes-screenshot.png)](https://xt-ml.github.io/xeyes/)
 
 ## Generate the Pages site
 
