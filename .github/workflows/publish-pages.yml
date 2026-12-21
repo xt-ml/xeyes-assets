@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -32,8 +32,37 @@ jobs:
       - name: Test asset generator
         run: npm test
 
-      - name: Generate pinned APK assets
-        run: npm run build
+      - name: Calculate immutable snapshot tag
+        id: snapshot
+        run: echo "tag=$(node scripts/assets-snapshot.mjs tag)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore or create immutable APK snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAPSHOT_TAG: ${{ steps.snapshot.outputs.tag }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk-snapshot" dist
+          if gh release view "$SNAPSHOT_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Reusing immutable APK snapshot $SNAPSHOT_TAG"
+            gh release download "$SNAPSHOT_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --pattern alpine-cache.tar.gz \
+              --dir "$RUNNER_TEMP/apk-snapshot"
+            tar -xzf "$RUNNER_TEMP/apk-snapshot/alpine-cache.tar.gz" -C dist
+          else
+            echo "Creating APK snapshot $SNAPSHOT_TAG from the pinned Alpine inputs"
+            npm run build
+            npm run snapshot:verify
+            tar -czf "$RUNNER_TEMP/apk-snapshot/alpine-cache.tar.gz" -C dist alpine
+            gh release create "$SNAPSHOT_TAG" \
+              "$RUNNER_TEMP/apk-snapshot/alpine-cache.tar.gz" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Alpine APK snapshot $SNAPSHOT_TAG" \
+              --notes "Immutable APK and APKINDEX snapshot for assets.config.json."
+          fi
+
+      - name: Verify published snapshot against package locks
+        run: npm run snapshot:verify
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -8,18 +8,25 @@
       "indexSha256": "02f8296494f64deb7c8db5ff405caf21ed00caaffd368bf3dd4ac88749b1bd0a"
     },
     "community": {
-      "indexSha256": "12a342e343a00311c6a9a0e2e35475bcfda6f28d2fdf4d064c7cf0fec8495ab6"
+      "indexSha256": "bf6cbf3cd6e1412c1a945af81be7fbf668ef7f7da65b956b64579578fd40e6ee"
     }
   },
   "preinstalledPackages": ["musl"],
   "roots": ["xeyes=1.3.1-r0"],
   "packages": [
     {
-      "name": "libxau",
-      "version": "1.0.12-r0",
+      "name": "libbsd",
+      "version": "0.12.2-r0",
       "repository": "main",
-      "indexChecksum": "Q17xm500RL6klBfzQ1XL/bbISKLzI=",
-      "sha256": "b28df2ffdc4ab2cb52532400e5038d85e412fc0ff0b143bdd86b1b1c8486705d"
+      "indexChecksum": "Q1L9seks5vgeGtth0zPbNLGFUhvzQ=",
+      "sha256": "d1f7b7eaad2154739096fc0d2978090aacc6cf1ef393c4672a9e9e824d4a7e35"
+    },
+    {
+      "name": "libice",
+      "version": "1.1.2-r0",
+      "repository": "main",
+      "indexChecksum": "Q1gcOOLX3FtFy/X9amPxPwCk67TM8=",
+      "sha256": "94fd65fe74e7bf9abac9b18f47b126b7e83d1f5f676abd93b2b2acade6be1752"
     },
     {
       "name": "libmd",
@@ -29,18 +36,32 @@
       "sha256": "1dd50d0c03dd54c413ee3f21e70355859f5b6651bab0d0b7868fdeaf6d6a62f1"
     },
     {
-      "name": "libbsd",
-      "version": "0.12.2-r0",
+      "name": "libsm",
+      "version": "1.2.6-r0",
       "repository": "main",
-      "indexChecksum": "Q1L9seks5vgeGtth0zPbNLGFUhvzQ=",
-      "sha256": "d1f7b7eaad2154739096fc0d2978090aacc6cf1ef393c4672a9e9e824d4a7e35"
+      "indexChecksum": "Q118eCMTiS/95punQOQi9l5JY4vu4=",
+      "sha256": "2b3642767ce925367e5cd02afcae73ce430be8f16e8a2c85497d328ace32f2c6"
     },
     {
-      "name": "libxdmcp",
-      "version": "1.1.5-r1",
+      "name": "libuuid",
+      "version": "2.42.4-r3",
       "repository": "main",
-      "indexChecksum": "Q1Evf4G1xCLq5vmaGMWzcZwAGTNIE=",
-      "sha256": "a86685da5f93bb4884191184746007a29fce1fc1b9c10c85536de9cb9ee6cc9a"
+      "indexChecksum": "Q17lB9D3NgJBzmtquaXtCzpJQdtuo=",
+      "sha256": "178ff521fb3bce904d3d4f3d6147dc5295379f9938fa82639c98a4605aa936dc"
+    },
+    {
+      "name": "libx11",
+      "version": "1.8.14-r0",
+      "repository": "main",
+      "indexChecksum": "Q1Lhh4MmJu72dNhuKUbXmehpLzrR0=",
+      "sha256": "fefd1958f98d6d1e0a9568f677b79f47ef23e06f36c1c43aed951b611f8e6614"
+    },
+    {
+      "name": "libxau",
+      "version": "1.0.12-r0",
+      "repository": "main",
+      "indexChecksum": "Q17xm500RL6klBfzQ1XL/bbISKLzI=",
+      "sha256": "b28df2ffdc4ab2cb52532400e5038d85e412fc0ff0b143bdd86b1b1c8486705d"
     },
     {
       "name": "libxcb",
@@ -50,11 +71,11 @@
       "sha256": "7aa0f539890f3545581c7742042f799d98ef1dbf12da7f090f498ef4810fb80f"
     },
     {
-      "name": "libx11",
-      "version": "1.8.14-r0",
+      "name": "libxdmcp",
+      "version": "1.1.5-r1",
       "repository": "main",
-      "indexChecksum": "Q1Lhh4MmJu72dNhuKUbXmehpLzrR0=",
-      "sha256": "fefd1958f98d6d1e0a9568f677b79f47ef23e06f36c1c43aed951b611f8e6614"
+      "indexChecksum": "Q1Evf4G1xCLq5vmaGMWzcZwAGTNIE=",
+      "sha256": "a86685da5f93bb4884191184746007a29fce1fc1b9c10c85536de9cb9ee6cc9a"
     },
     {
       "name": "libxext",
@@ -71,34 +92,6 @@
       "sha256": "d897b1c90bd2ab9d310fb7368ea6edde340e23e74556b9e1c6f49272406058f9"
     },
     {
-      "name": "libice",
-      "version": "1.1.2-r0",
-      "repository": "main",
-      "indexChecksum": "Q1gcOOLX3FtFy/X9amPxPwCk67TM8=",
-      "sha256": "94fd65fe74e7bf9abac9b18f47b126b7e83d1f5f676abd93b2b2acade6be1752"
-    },
-    {
-      "name": "libuuid",
-      "version": "2.42.4-r3",
-      "repository": "main",
-      "indexChecksum": "Q17lB9D3NgJBzmtquaXtCzpJQdtuo=",
-      "sha256": "178ff521fb3bce904d3d4f3d6147dc5295379f9938fa82639c98a4605aa936dc"
-    },
-    {
-      "name": "libsm",
-      "version": "1.2.6-r0",
-      "repository": "main",
-      "indexChecksum": "Q118eCMTiS/95punQOQi9l5JY4vu4=",
-      "sha256": "2b3642767ce925367e5cd02afcae73ce430be8f16e8a2c85497d328ace32f2c6"
-    },
-    {
-      "name": "libxt",
-      "version": "1.3.1-r0",
-      "repository": "main",
-      "indexChecksum": "Q1r0fSDlK81fU84qup6KAbQV7kYNk=",
-      "sha256": "f752729dc985d2f2f60b4e1b5f64f9bfa1d51c27f600a3d4474e476c7d97e58f"
-    },
-    {
       "name": "libxmu",
       "version": "1.3.1-r0",
       "repository": "main",
@@ -111,6 +104,13 @@
       "repository": "main",
       "indexChecksum": "Q1Yw0q5Zr70TKdELqyaVK2xRj/FFE=",
       "sha256": "1607a272ee61431e6a7c0f10200c40693f00ebb1e39184bf412f1202be21b38c"
+    },
+    {
+      "name": "libxt",
+      "version": "1.3.1-r0",
+      "repository": "main",
+      "indexChecksum": "Q1r0fSDlK81fU84qup6KAbQV7kYNk=",
+      "sha256": "f752729dc985d2f2f60b4e1b5f64f9bfa1d51c27f600a3d4474e476c7d97e58f"
     },
     {
       "name": "xeyes",
