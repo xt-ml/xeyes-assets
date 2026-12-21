@@ -17,6 +17,15 @@ npm test
 npm run build
 ```
 
+## Immutable Pages snapshots
+
+The publishing workflow stores a verified Alpine asset bundle as a GitHub
+Release asset tagged from the SHA-256 of `assets.config.json`. After the
+snapshot is created, later Pages deployments reuse that bundle instead of
+fetching mutable Alpine indexes and APKs again. Changing the asset lock creates
+a new snapshot; the workflow verifies its package and index checksums before
+publishing it to Pages.
+
 ## Generate an asset config for any package
 
 Use the reusable Node script to resolve a root package and write its exact
