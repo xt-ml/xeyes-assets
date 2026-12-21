@@ -28,6 +28,10 @@ publishing it to Pages.
 
 ## Generate an asset config for any package
 
+New locks include matching Alpine `install_if` packages and their dependencies
+in the cache. These are not necessarily mandatory recipe pins. List additional
+preinstalled packages with `--preinstalled` so their conditions can be evaluated.
+
 Use the reusable Node script to resolve a root package and write its exact
 dependency closure into `assets.config.json`:
 

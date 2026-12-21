@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import {
   extractApkIndex,
   parseApkIndex,
-  resolvePackageClosure,
+  resolveCacheClosure,
 } from "./build-assets.mjs";
 
 const defaultBaseUrl = "https://dl-cdn.alpinelinux.org/alpine";
@@ -140,7 +140,7 @@ export async function buildAssetsConfig({
   const requestedRoots = options.roots.map(({ name, version }) =>
     version ? `${name}=${version}` : name,
   );
-  const closure = resolvePackageClosure({
+  const closure = resolveCacheClosure({
     architecture: options.architecture,
     indexes,
     preinstalledPackages: options.preinstalledPackages,
@@ -190,6 +190,7 @@ export async function buildAssetsConfig({
     baseUrl: options.baseUrl,
     repositories: repositoryPins,
     preinstalledPackages: options.preinstalledPackages,
+    includeInstallIf: true,
     roots: rootRecords.map(({ name, version }) => `${name}=${version}`),
     packages,
   };

@@ -296,11 +296,90 @@ export function resolvePackageClosure({
   return [...resolved.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+export function resolveCacheClosure(options) {
+  const resolved = new Map(
+    resolvePackageClosure(options).map((item) => [item.name, item]),
+  );
+  const records = options.indexes.flatMap(({ records }) =>
+    records.filter((record) => record.A === options.architecture),
+  );
+  const selectedRecords = () =>
+    records.filter(
+      (record) =>
+        options.preinstalledPackages?.includes(record.P) ||
+        (resolved.get(record.P)?.version === record.V &&
+          resolved.get(record.P)?.repository === record.repository),
+    );
+  const matches = (rawRequirement, selected) => {
+    if (rawRequirement.startsWith("!")) {
+      return !matches(rawRequirement.slice(1), selected);
+    }
+    return rawRequirement.split("|").some((alternative) => {
+      const requirement = parseRequirement(alternative);
+      return selected.some((record) =>
+        [
+          { capability: record.P, version: record.V },
+          ...capabilityEntries(record),
+        ].some(
+          ({ capability, version }) =>
+            capability === requirement.capability &&
+            (!requirement.operator ||
+              (version && satisfiesVersion(version, requirement))),
+        ),
+      );
+    });
+  };
+
+  let changed;
+  do {
+    changed = false;
+    const selected = selectedRecords();
+    for (const record of records) {
+      if (
+        !record.i ||
+        resolved.has(record.P) ||
+        options.preinstalledPackages?.includes(record.P) ||
+        !record.i
+          .split(/\s+/)
+          .every((requirement) => matches(requirement, selected))
+      ) {
+        continue;
+      }
+      const automatic = resolvePackageClosure({
+        ...options,
+        roots: [`${record.P}=${record.V}`],
+      });
+      for (const item of automatic) {
+        const existing = resolved.get(item.name);
+        if (
+          existing &&
+          (existing.version !== item.version ||
+            existing.repository !== item.repository ||
+            existing.checksum !== item.checksum)
+        ) {
+          throw new Error(`Conflicting cache pin for ${item.name}`);
+        }
+        if (!existing) {
+          resolved.set(item.name, item);
+          changed = true;
+        }
+      }
+    }
+  } while (changed);
+  return [...resolved.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 function validateManifest(manifest) {
   if (manifest.schemaVersion !== 1) {
     throw new Error(
       `Unsupported manifest schemaVersion: ${manifest.schemaVersion}`,
     );
+  }
+  if (
+    manifest.includeInstallIf !== undefined &&
+    typeof manifest.includeInstallIf !== "boolean"
+  ) {
+    throw new Error("includeInstallIf must be a boolean");
   }
   if (!/^v\d+\.\d+$/.test(manifest.alpineVersion)) {
     throw new Error("alpineVersion must be a version such as v3.25");
@@ -403,7 +482,10 @@ export async function generateAssets({
     });
   }
 
-  const closure = resolvePackageClosure({
+  const resolveClosure = manifest.includeInstallIf
+    ? resolveCacheClosure
+    : resolvePackageClosure;
+  const closure = resolveClosure({
     architecture: manifest.architecture,
     indexes,
     preinstalledPackages: manifest.preinstalledPackages ?? [],
