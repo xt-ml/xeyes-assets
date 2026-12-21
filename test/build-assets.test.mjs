@@ -124,19 +124,35 @@ test("selects virtual providers by APKINDEX priority and then version", () => {
   const main = parseApkIndex(
     [
       withPriority(
-        apkRecord({ name: "low-priority-sh", version: "2.0-r0", provides: "/bin/sh=2.0-r0" }),
+        apkRecord({
+          name: "low-priority-sh",
+          version: "2.0-r0",
+          provides: "/bin/sh=2.0-r0",
+        }),
         1,
       ),
       withPriority(
-        apkRecord({ name: "preferred-sh", version: "1.0-r0", provides: "/bin/sh=1.0-r0" }),
+        apkRecord({
+          name: "preferred-sh",
+          version: "1.0-r0",
+          provides: "/bin/sh=1.0-r0",
+        }),
         100,
       ),
       withPriority(
-        apkRecord({ name: "older-awk", version: "1.0-r0", provides: "/bin/awk=1.0-r0" }),
+        apkRecord({
+          name: "older-awk",
+          version: "1.0-r0",
+          provides: "/bin/awk=1.0-r0",
+        }),
         50,
       ),
       withPriority(
-        apkRecord({ name: "newer-awk", version: "2.0-r0", provides: "/bin/awk=2.0-r0" }),
+        apkRecord({
+          name: "newer-awk",
+          version: "2.0-r0",
+          provides: "/bin/awk=2.0-r0",
+        }),
         50,
       ),
     ].join("\n\n"),
