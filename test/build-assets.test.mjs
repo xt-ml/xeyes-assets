@@ -12,6 +12,7 @@ import {
   parseApkIndex,
   resolvePackageClosure,
 } from "../scripts/build-assets.mjs";
+import { buildAssetsConfig } from "../scripts/build-config.mjs";
 
 function q1(bytes) {
   return `Q1${createHash("sha1").update(bytes).digest("base64")}`;
@@ -115,6 +116,148 @@ test("parses package records and resolves the pinned aarch64 dependency closure"
       { name: "libprovider", version: "1.0-r0", repository: "main" },
       { name: "xeyes", version: "1.3.1-r0", repository: "community" },
     ],
+  );
+});
+
+test("selects virtual providers by APKINDEX priority and then version", () => {
+  const withPriority = (record, priority) => `${record}\nk:${priority}`;
+  const main = parseApkIndex(
+    [
+      withPriority(
+        apkRecord({ name: "low-priority-sh", version: "2.0-r0", provides: "/bin/sh=2.0-r0" }),
+        1,
+      ),
+      withPriority(
+        apkRecord({ name: "preferred-sh", version: "1.0-r0", provides: "/bin/sh=1.0-r0" }),
+        100,
+      ),
+      withPriority(
+        apkRecord({ name: "older-awk", version: "1.0-r0", provides: "/bin/awk=1.0-r0" }),
+        50,
+      ),
+      withPriority(
+        apkRecord({ name: "newer-awk", version: "2.0-r0", provides: "/bin/awk=2.0-r0" }),
+        50,
+      ),
+    ].join("\n\n"),
+    "main",
+  );
+  const community = parseApkIndex(
+    [
+      apkRecord({ name: "sh-client", dependencies: "/bin/sh" }),
+      apkRecord({ name: "awk-client", dependencies: "/bin/awk" }),
+    ].join("\n\n"),
+    "community",
+  );
+  const closure = resolvePackageClosure({
+    architecture: "aarch64",
+    indexes: [
+      { repository: "main", records: main },
+      { repository: "community", records: community },
+    ],
+    roots: ["sh-client", "awk-client"],
+  });
+
+  assert.deepEqual(
+    closure.map(({ name }) => name),
+    ["awk-client", "newer-awk", "preferred-sh", "sh-client"],
+  );
+});
+
+test("builds exact config pins for a selected package and its resolved closure", async () => {
+  const libfooBytes = Buffer.from("pinned libfoo apk");
+  const xeyesBytes = Buffer.from("pinned xeyes apk");
+  const mainIndex = makeIndexBytes(
+    [
+      apkRecord({ name: "musl" }),
+      apkRecord({ name: "libfoo", version: "1.2-r0" }),
+    ].join("\n\n"),
+  );
+  const communityIndex = makeIndexBytes(
+    apkRecord({
+      name: "xeyes",
+      version: "1.3.1-r0",
+      dependencies: "libfoo>=1.1-r0",
+    }),
+  );
+  const expected = new Map([
+    [
+      "https://mirror.test/alpine/v3.25/main/aarch64/APKINDEX.tar.gz",
+      mainIndex,
+    ],
+    [
+      "https://mirror.test/alpine/v3.25/community/aarch64/APKINDEX.tar.gz",
+      communityIndex,
+    ],
+    [
+      "https://mirror.test/alpine/v3.25/main/aarch64/libfoo-1.2-r0.apk",
+      libfooBytes,
+    ],
+    [
+      "https://mirror.test/alpine/v3.25/community/aarch64/xeyes-1.3.1-r0.apk",
+      xeyesBytes,
+    ],
+  ]);
+  const fetchImpl = async (url) => {
+    const bytes = expected.get(url);
+    return bytes
+      ? new Response(bytes, { status: 200 })
+      : new Response("missing", { status: 404 });
+  };
+
+  const config = await buildAssetsConfig({
+    packageSpecs: ["xeyes", "libfoo=1.2-r0"],
+    baseUrl: "https://mirror.test/alpine/",
+    fetchImpl,
+  });
+
+  assert.equal(config.alpineVersion, "v3.25");
+  assert.equal(config.architecture, "aarch64");
+  assert.equal(config.baseUrl, "https://mirror.test/alpine");
+  assert.deepEqual(config.preinstalledPackages, ["musl"]);
+  assert.deepEqual(config.roots, ["xeyes=1.3.1-r0", "libfoo=1.2-r0"]);
+  assert.deepEqual(config.repositories, {
+    main: {
+      indexSha256: createHash("sha256").update(mainIndex).digest("hex"),
+    },
+    community: {
+      indexSha256: createHash("sha256").update(communityIndex).digest("hex"),
+    },
+  });
+  assert.deepEqual(
+    config.packages.map(
+      ({ name, version, repository, indexChecksum, sha256 }) => ({
+        name,
+        version,
+        repository,
+        indexChecksum,
+        sha256,
+      }),
+    ),
+    [
+      {
+        name: "libfoo",
+        version: "1.2-r0",
+        repository: "main",
+        indexChecksum: q1(Buffer.from("libfoo:1.2-r0")),
+        sha256: createHash("sha256").update(libfooBytes).digest("hex"),
+      },
+      {
+        name: "xeyes",
+        version: "1.3.1-r0",
+        repository: "community",
+        indexChecksum: q1(Buffer.from("xeyes:1.3.1-r0")),
+        sha256: createHash("sha256").update(xeyesBytes).digest("hex"),
+      },
+    ],
+  );
+  await assert.rejects(
+    buildAssetsConfig({
+      packageSpec: "xeyes=1.0-r0",
+      baseUrl: "https://mirror.test/alpine",
+      fetchImpl,
+    }),
+    /No aarch64 provider/,
   );
 });
 

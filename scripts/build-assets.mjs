@@ -190,6 +190,32 @@ function findRequirementCandidate(requirement, lookup, architecture) {
     if (!unique.has(key)) unique.set(key, candidate);
   }
 
+  const providerPriority = (candidate) => {
+    const rawPriority = candidate.record.k ?? "0";
+    if (!/^-?\d+$/.test(rawPriority)) {
+      throw new Error(
+        `Invalid APKINDEX provider priority for ${candidate.record.P}: ${rawPriority}`,
+      );
+    }
+    return Number(rawPriority);
+  };
+  const comparePreference = (a, b) => {
+    const priorityDifference = providerPriority(b) - providerPriority(a);
+    if (priorityDifference !== 0) return priorityDifference;
+
+    return compareAlpineVersions(
+      b.capabilityVersion ?? b.record.V,
+      a.capabilityVersion ?? a.record.V,
+    );
+  };
+  const compareCandidates = (a, b) => {
+    const preference = comparePreference(a, b);
+    if (preference !== 0) return preference;
+    return (
+      (lookup.repositoryPriority.get(a.repository) ?? Infinity) -
+      (lookup.repositoryPriority.get(b.repository) ?? Infinity)
+    );
+  };
   const matches = [...unique.values()]
     .filter((candidate) =>
       satisfiesVersion(
@@ -197,13 +223,9 @@ function findRequirementCandidate(requirement, lookup, architecture) {
         requirement,
       ),
     )
-    .sort(
-      (a, b) =>
-        (lookup.repositoryPriority.get(a.repository) ?? Infinity) -
-        (lookup.repositoryPriority.get(b.repository) ?? Infinity),
-    );
+    .sort(compareCandidates);
 
-  if (matches.length > 1) {
+  if (matches.length > 1 && comparePreference(matches[0], matches[1]) === 0) {
     throw new Error(
       `Ambiguous provider for ${requirement.capability}: ${matches
         .map(({ record, repository }) => `${record.P}@${repository}`)

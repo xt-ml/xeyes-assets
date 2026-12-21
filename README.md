@@ -17,6 +17,37 @@ npm test
 npm run build
 ```
 
+## Generate an asset config for any package
+
+Use the reusable Node script to resolve a root package and write its exact
+dependency closure into `assets.config.json`:
+
+```sh
+npm run build:config -- --package xeyes
+```
+
+An unversioned package name selects the version in the current Alpine index,
+then writes that exact version into the generated config. To request a specific
+version and customize the Alpine inputs:
+
+```sh
+npm run build:config -- \
+  --package xeyes=1.3.1-r0 \
+  --alpine v3.25 \
+  --arch aarch64 \
+  --repositories main,community \
+  --preinstalled musl
+```
+
+The script downloads the selected repositories' `APKINDEX.tar.gz` files,
+resolves package and virtual-library dependencies, and downloads the resolved
+APK archives to calculate their SHA-256 pins. It uses only Node.js built-ins,
+supports Alpine `aarch64`, and does not use a container or `apk`. Use
+`--preinstalled none` when the kiosk base has no packages to exclude, and
+`--output <path>` to write somewhere other than `assets.config.json`.
+Review the result and keep its root package version aligned with the kiosk
+recipe before publishing.
+
 The build is plain JavaScript: it downloads and parses Alpine's
 `APKINDEX.tar.gz` files, resolves the xeyes dependency closure, verifies the
 pinned repository index hashes and APK metadata, downloads the pinned APKs,
@@ -33,9 +64,10 @@ changed.
 
 The resolver reads package names, dependencies, and provided capabilities
 from the Alpine indexes, including dependencies crossing from `community`
-into `main`. It checks dependency version constraints for the supported xeyes
-graph and rejects ambiguous providers and conflict dependencies rather than
-guessing. It is intentionally not a general replacement for apk's full solver.
+into `main`. It checks dependency version constraints for the configured
+package graph and rejects ambiguous providers and conflict dependencies
+rather than guessing. It is intentionally not a general replacement for apk's
+full solver.
 
 The original signed indexes and APK bytes are copied without modification to:
 
